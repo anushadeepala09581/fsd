@@ -1,86 +1,140 @@
-# MERN CRUD App
+# accepts
 
-A simple blog-post CRUD application built with MongoDB, Express, React, and Node.js. The React frontend lets you view, create, and edit posts; the Express API provides create, read, update, and delete operations.
+[![NPM Version][npm-version-image]][npm-url]
+[![NPM Downloads][npm-downloads-image]][npm-url]
+[![Node.js Version][node-version-image]][node-version-url]
+[![Build Status][github-actions-ci-image]][github-actions-ci-url]
+[![Test Coverage][coveralls-image]][coveralls-url]
 
-## Project structure
+Higher level content negotiation based on [negotiator](https://www.npmjs.com/package/negotiator).
+Extracted from [koa](https://www.npmjs.com/package/koa) for general use.
 
-```text
-mern-crud-app/
-├── backend/   # Express API and MongoDB connection
-└── frontend/  # React application built with Vite
+In addition to negotiator, it allows:
+
+- Allows types as an array or arguments list, ie `(['text/html', 'application/json'])`
+  as well as `('text/html', 'application/json')`.
+- Allows type shorthands such as `json`.
+- Returns `false` when no types match
+- Treats non-existent headers as `*`
+
+## Installation
+
+This is a [Node.js](https://nodejs.org/en/) module available through the
+[npm registry](https://www.npmjs.com/). Installation is done using the
+[`npm install` command](https://docs.npmjs.com/getting-started/installing-npm-packages-locally):
+
+```sh
+$ npm install accepts
 ```
 
-## Requirements
+## API
 
-- Node.js and npm
-- A MongoDB instance, either local or hosted
-
-## Setup
-
-### 1. Configure the backend
-
-Open a terminal in `backend/`, install dependencies, and create a `.env` file:
-
-```env
-PORT=3000
-MONGO_URI=mongodb://127.0.0.1:27017
-DB_NAME=mern_crud_app
+```js
+var accepts = require('accepts')
 ```
 
-For MongoDB Atlas, set `MONGO_URI` to your Atlas connection URI. Keep credentials and other secrets in `.env`; do not commit that file.
+### accepts(req)
 
-Start the API:
+Create a new `Accepts` object for the given `req`.
 
-```bash
-npm install
-npm run dev
+#### .charset(charsets)
+
+Return the first accepted charset. If nothing in `charsets` is accepted,
+then `false` is returned.
+
+#### .charsets()
+
+Return the charsets that the request accepts, in the order of the client's
+preference (most preferred first).
+
+#### .encoding(encodings)
+
+Return the first accepted encoding. If nothing in `encodings` is accepted,
+then `false` is returned.
+
+#### .encodings()
+
+Return the encodings that the request accepts, in the order of the client's
+preference (most preferred first).
+
+#### .language(languages)
+
+Return the first accepted language. If nothing in `languages` is accepted,
+then `false` is returned.
+
+#### .languages()
+
+Return the languages that the request accepts, in the order of the client's
+preference (most preferred first).
+
+#### .type(types)
+
+Return the first accepted type (and it is returned as the same text as what
+appears in the `types` array). If nothing in `types` is accepted, then `false`
+is returned.
+
+The `types` array can contain full MIME types or file extensions. Any value
+that is not a full MIME type is passed to `require('mime-types').lookup`.
+
+#### .types()
+
+Return the types that the request accepts, in the order of the client's
+preference (most preferred first).
+
+## Examples
+
+### Simple type negotiation
+
+This simple example shows how to use `accepts` to return a different typed
+respond body based on what the client wants to accept. The server lists it's
+preferences in order and will get back the best match between the client and
+server.
+
+```js
+var accepts = require('accepts')
+var http = require('http')
+
+function app (req, res) {
+  var accept = accepts(req)
+
+  // the order of this list is significant; should be server preferred order
+  switch (accept.type(['json', 'html'])) {
+    case 'json':
+      res.setHeader('Content-Type', 'application/json')
+      res.write('{"hello":"world!"}')
+      break
+    case 'html':
+      res.setHeader('Content-Type', 'text/html')
+      res.write('<b>hello, world!</b>')
+      break
+    default:
+      // the fallback is text/plain, so no need to specify it above
+      res.setHeader('Content-Type', 'text/plain')
+      res.write('hello, world!')
+      break
+  }
+
+  res.end()
+}
+
+http.createServer(app).listen(3000)
 ```
 
-The API runs at https://badri-crud-backend.onrender.com
-
-### 2. Start the frontend
-
-In a second terminal, open `frontend/`, install dependencies, and start Vite:
-
-```bash
-npm install
-npm run dev
+You can test this out with the cURL program:
+```sh
+curl -I -H'Accept: text/html' http://localhost:3000/
 ```
 
-Open the local URL printed by Vite in your browser. The frontend currently sends API requests to `https://badri-crud-backend.onrender.com`.
+## License
 
-## Frontend routes
+[MIT](LICENSE)
 
-| Route | Description |
-| --- | --- |
-| `/` | View the list of posts |
-| `/create-post` | Open the form to create a post |
-| `/update-post/:id` | Open the form to edit the post with the specified ID |
-
-## API endpoints
-
-All post endpoints use the `/api/v1/posts` path.
-
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/api/v1/posts` | List all posts |
-| `GET` | `/api/v1/posts/:id` | Get a post by ID |
-| `POST` | `/api/v1/posts` | Create a post with `title` and `content` |
-| `PUT` | `/api/v1/posts/:id` | Update a post |
-| `DELETE` | `/api/v1/posts/:id` | Delete a post |
-
-The API expects and returns JSON. Successful responses include the post or posts in a `data` property.
-
-## Available scripts
-
-### Backend (`backend/`)
-
-- `npm run dev` — Start the API with Node's watch mode.
-- `npm start` — Start the API.
-
-### Frontend (`frontend/`)
-
-- `npm run dev` — Start the Vite development server.
-- `npm run build` — Create a production build in `dist/`.
-- `npm run preview` — Preview the production build locally.
-- `npm run lint` — Run ESLint.
+[coveralls-image]: https://badgen.net/coveralls/c/github/jshttp/accepts/master
+[coveralls-url]: https://coveralls.io/r/jshttp/accepts?branch=master
+[github-actions-ci-image]: https://badgen.net/github/checks/jshttp/accepts/master?label=ci
+[github-actions-ci-url]: https://github.com/jshttp/accepts/actions/workflows/ci.yml
+[node-version-image]: https://badgen.net/npm/node/accepts
+[node-version-url]: https://nodejs.org/en/download
+[npm-downloads-image]: https://badgen.net/npm/dm/accepts
+[npm-url]: https://npmjs.org/package/accepts
+[npm-version-image]: https://badgen.net/npm/v/accepts
